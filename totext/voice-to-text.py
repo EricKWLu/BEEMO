@@ -6,6 +6,8 @@ import pty
 import sys
 import re
 from datetime import datetime
+from ollama import generate
+from ollama import chat
 import time
 
 def start_whisper_stream():
@@ -66,6 +68,9 @@ def reader(proc, out_queue):
 def main():
     q = queue.Queue()
     proc = start_whisper_stream()
+    system_prompt = "You are an AI voice assistant. " \
+    "Give an appropriate response to all prompts accordingly." \
+    "If the command given corresponds to 'wake up' respond with 'Play wake up animation!'" 
 
     threading.Thread(target=reader, args=(proc, q), daemon=True).start()
 
@@ -92,6 +97,18 @@ def main():
                 print("Play wake up animation!")
             elif "what's the time" in lower_text:
                 print("The time is: ", datetime.now().time())
+            elif "shut down" in lower_text:
+                print("Shutting down!")
+                proc.terminate()
+                exit()
+            else:
+                response = chat('phi3:mini', 
+                                messages=[
+                                    {'role': 'system', 'content': system_prompt},
+                                    {'role': 'user', 'content': lower_text}
+                                ])
+                print(response.message.content)
+                print("")
 
             last_text = final_text
         except KeyboardInterrupt:
