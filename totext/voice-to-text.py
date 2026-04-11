@@ -6,7 +6,6 @@ import pty
 import sys
 import re
 from datetime import datetime
-from ollama import generate
 from ollama import chat
 import time
 
